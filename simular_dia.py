@@ -10,13 +10,10 @@ import sqlite3
 import sys
 
 from base_datos import RUTA_BASE, SEMILLA, conectar, fecha_del_sistema
-from calendario import a_fecha, siguiente_habil, sumar_habiles
+from calendario import DIAS, MESES, a_fecha, siguiente_habil, sumar_habiles
 from calibracion import Calibracion
 from reclamos import actualizar_estados, generar_reclamos
 from temporada import crecimiento, temporada
-
-DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
-MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 # Eventos ocasionales: probabilidad por día y cuánto dificultan las entregas.
 PROB_LLUVIA = (0.01, 0.01, 0.02, 0.06, 0.12, 0.18, 0.17, 0.14, 0.08, 0.05, 0.03, 0.01)
@@ -34,7 +31,7 @@ def dado_de(*partes):
 
 
 def fecha_corta(dia):
-    return f"{dia.day:02d}-{MESES[dia.month - 1]}"
+    return f"{dia.day:02d}-{MESES[dia.month - 1][:3]}"
 
 
 def fecha_larga(dia):

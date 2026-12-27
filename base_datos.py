@@ -1,11 +1,13 @@
 """Estructura de la base transandes.db y funciones comunes para usarla."""
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 
 CARPETA = Path(__file__).resolve().parent
-RUTA_BASE = CARPETA / "transandes.db"
+# TRANSANDES_BASE permite hacer pruebas con otra base sin tocar la real.
+RUTA_BASE = Path(os.environ.get("TRANSANDES_BASE", CARPETA / "transandes.db"))
 RUTA_EXCEL = CARPETA / "datos" / "TransAndes_Logistics_Base.xlsx"
 RUTA_ENCARGOS = CARPETA / "encargos.json"
 

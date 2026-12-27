@@ -1,0 +1,9 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Página no encontrada{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Esta dirección no está en nuestra ruta</h1>
+  <p class="bajada">La página que buscas no existe o cambió de lugar.</p>
+  <p><a class="boton" href="{{ url_for('sitio.inicio') }}">Volver al inicio</a></p>
+</div></section>
+{% endblock %}

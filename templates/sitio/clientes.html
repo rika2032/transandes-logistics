@@ -1,0 +1,18 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Las tiendas que confían en nosotros</h1>
+  <p class="bajada">Cada rubro tiene su propio ritmo. Por eso acordamos el plazo de entrega con cada tienda.</p>
+</div></section>
+<section class="ancho bloque">
+  <div class="tabla"><table class="tabla-clientes">
+    <thead><tr><th scope="col">Tienda</th><th scope="col">Qué vende</th><th scope="col">Plazo acordado</th></tr></thead>
+    <tbody>{% for c in clientes %}<tr><th scope="row">{{ c.cliente }}</th><td>{{ c.rubro }}</td><td>{{ c.sla_horas }} horas</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="ancho bloque llamado">
+  <div><h2>Suma tu tienda</h2><p>Trabajamos con contratos claros: plazo, comunas y tarifa por pedido.</p></div>
+  <a class="boton" href="{{ url_for('sitio.contacto') }}">Pedir una propuesta</a>
+</section>
+{% endblock %}

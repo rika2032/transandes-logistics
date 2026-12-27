@@ -1,0 +1,52 @@
+{% extends "sitio/base.html" %}
+{% from "sitio/partes.html" import buscador with context %}
+{% block titulo %}Última milla en Santiago{% endblock %}
+{% block contenido %}
+<section class="portada">
+  <div class="ancho portada-fila">
+    <div>
+      <h1>Tu compra online, en tu puerta en 24 o 48 horas</h1>
+      <p class="bajada">Repartimos los pedidos de tiendas online en {{ total_comunas }} comunas de la Región Metropolitana. Salimos de Pudahuel de lunes a sábado.</p>
+    </div>
+    <div class="panel">
+      <h2>Sigue tu pedido</h2>
+      {{ buscador() }}
+    </div>
+  </div>
+  <div class="ancho">
+    <ol class="ruta" aria-label="Distancia desde nuestro centro de distribución" style="--max: {{ km_max }}">
+      <li class="ruta-origen" style="--km: 0"><b>Pudahuel</b><span>Centro de distribución</span></li>
+      {% for comuna, km in paradas %}
+      <li style="--km: {{ km }}"><b>{{ comuna }}</b><span>{{ km|int }} km</span></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="ancho bloque">
+  <h2>Qué pasa con tu pedido</h2>
+  <ol class="pasos">
+    <li><h3>Lo recibimos</h3><p>La tienda nos entrega tu compra y queda registrada con un número de pedido.</p></li>
+    <li><h3>Lo preparamos</h3><p>En bodega lo embalamos, lo etiquetamos y lo dejamos en el vehículo de tu zona.</p></li>
+    <li><h3>Lo llevamos</h3><p>Un conductor de nuestro equipo lo reparte en tu comuna dentro del plazo de la tienda.</p></li>
+    <li><h3>Lo puedes seguir</h3><p>Revisas el estado y la fecha comprometida con tu número de pedido.</p></li>
+  </ol>
+</section>
+
+<section class="franja">
+  <div class="ancho bloque">
+    <h2>Tiendas que reparten con nosotros</h2>
+    <ul class="marcas">
+      {% for c in clientes %}<li><b>{{ c.cliente }}</b><span>{{ c.rubro }}</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="ancho bloque llamado">
+  <div>
+    <h2>¿Tienes una tienda online?</h2>
+    <p>Cuéntanos cuántos pedidos despachas a la semana y a qué comunas. Te respondemos con una propuesta.</p>
+  </div>
+  <a class="boton" href="{{ url_for('sitio.contacto') }}">Pedir una propuesta</a>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Servicios{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Reparto y bodega para tiendas online</h1>
+  <p class="bajada">Tú vendes. Nosotros guardamos, embalamos y entregamos.</p>
+</div></section>
+<section class="ancho bloque">
+  <dl class="servicios">
+    <div><dt>Entrega en 24 horas</dt><dd>El pedido llega el día hábil siguiente. Pensado para ropa, farmacia, mascotas y deporte.</dd></div>
+    <div><dt>Entrega en 48 horas</dt><dd>El pedido llega en dos días hábiles. Conviene para electrodomésticos, muebles pequeños y libros.</dd></div>
+    <div><dt>Preparación de pedidos</dt><dd>Sacamos los productos de la bodega, los embalamos en la caja que corresponde y los etiquetamos.</dd></div>
+    <div><dt>Segundo intento</dt><dd>Si no hay nadie en casa, podemos volver a pasar antes de devolver el pedido a la tienda.</dd></div>
+    <div><dt>Seguimiento en línea</dt><dd>Tus clientes revisan el estado de su compra en este sitio, sin llamar ni crear una cuenta.</dd></div>
+    <div><dt>Atención a clientes</dt><dd>Un equipo propio recibe los reclamos y coordina la solución con la tienda.</dd></div>
+  </dl>
+</section>
+<section class="franja"><div class="ancho bloque dos-columnas">
+  <div>
+    <h2>¿Qué día llega?</h2>
+    <p>Los domingos no operamos, así que no cuentan en el plazo.</p>
+    <div class="tabla"><table>
+      <thead><tr><th scope="col">Recibimos el</th><th scope="col">Servicio 24 h</th><th scope="col">Servicio 48 h</th></tr></thead>
+      <tbody>{% for recibido, uno, dos in plazos %}<tr><th scope="row">{{ recibido|capitalize }}</th><td>{{ uno|capitalize }}</td><td>{{ dos|capitalize }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>Con qué repartimos</h2>
+    <p>Elegimos el vehículo según el tamaño de la carga y la zona.</p>
+    <div class="tabla"><table>
+      <thead><tr><th scope="col">Vehículo</th><th scope="col" class="numero">Cantidad</th><th scope="col" class="numero">Carga</th><th scope="col" class="numero">Bultos</th></tr></thead>
+      <tbody>{% for f in flota %}<tr><th scope="row">{{ f.tipo }}</th><td class="numero">{{ f.cantidad }}</td><td class="numero">{{ '{:,}'.format(f.kg).replace(',', '.') }} kg</td><td class="numero">{{ f.bultos }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div></section>
+<section class="ancho bloque llamado">
+  <div><h2>¿Calza con tu tienda?</h2><p>Cuéntanos qué vendes y revisamos juntos el servicio que te conviene.</p></div>
+  <a class="boton" href="{{ url_for('sitio.contacto') }}">Pedir una propuesta</a>
+</section>
+{% endblock %}

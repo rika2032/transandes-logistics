@@ -2,6 +2,10 @@
 
 from datetime import date, timedelta
 
+DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+         "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
 
 def es_habil(dia):
     return dia.weekday() != 6
@@ -31,3 +35,9 @@ def habiles_entre(desde, hasta):
         desde = siguiente_habil(desde)
         cantidad += 1
     return cantidad
+
+
+def fecha_en_palabras(texto):
+    """2026-11-16 -> lunes 16 de noviembre de 2026"""
+    dia = a_fecha(texto)
+    return f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]} de {dia.year}"

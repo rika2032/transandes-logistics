@@ -1,0 +1,43 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Contacto{% endblock %}
+{% macro campo(nombre, etiqueta, tipo='text', opcional=False, completar='') %}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if opcional %} <span>(opcional)</span>{% endif %}</label>
+  {% if tipo == 'texto' %}
+  <textarea id="{{ nombre }}" name="{{ nombre }}" rows="6" maxlength="{{ maximos[nombre] }}" required {% if errores[nombre] %}aria-invalid="true" aria-describedby="{{ nombre }}-error"{% endif %}>{{ datos[nombre] }}</textarea>
+  {% else %}
+  <input id="{{ nombre }}" name="{{ nombre }}" type="{{ tipo }}" value="{{ datos[nombre] }}" maxlength="{{ maximos[nombre] }}" autocomplete="{{ completar }}" {% if not opcional %}required{% endif %} {% if errores[nombre] %}aria-invalid="true" aria-describedby="{{ nombre }}-error"{% endif %}>
+  {% endif %}
+  {% if errores[nombre] %}<p id="{{ nombre }}-error" class="aviso-error">{{ errores[nombre] }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Conversemos</h1>
+  <p class="bajada">Escríbenos si tienes una tienda online o si necesitas ayuda con un pedido.</p>
+</div></section>
+<section class="ancho bloque dos-columnas">
+  <div>
+    {% if enviado %}
+    <div class="exito" role="status"><h2>Recibimos tu mensaje</h2><p>Gracias por escribirnos. Lo revisará nuestro equipo de atención.</p><p><a href="{{ url_for('sitio.contacto') }}">Enviar otro mensaje</a></p></div>
+    {% else %}
+    <form method="post" class="formulario">
+      {{ campo('nombre', 'Nombre', completar='name') }}
+      {{ campo('empresa', 'Tienda o empresa', opcional=True, completar='organization') }}
+      {{ campo('correo', 'Correo', tipo='email', completar='email') }}
+      {{ campo('telefono', 'Teléfono', tipo='tel', opcional=True, completar='tel') }}
+      {{ campo('mensaje', 'Mensaje', tipo='texto') }}
+      <button class="boton" type="submit">Enviar mensaje</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="texto">
+    <h2>¿Buscas un pedido?</h2>
+    <p>Revisa primero el <a href="{{ url_for('sitio.seguimiento') }}">seguimiento en línea</a>. Si algo no calza, incluye el número de pedido en tu mensaje.</p>
+    <h2>Dónde estamos</h2>
+    <p>Centro de distribución, Pudahuel.<br>Región Metropolitana.</p>
+    <h2>Cuándo operamos</h2>
+    <p>De lunes a sábado, en turnos de mañana y tarde.</p>
+  </div>
+</section>
+{% endblock %}

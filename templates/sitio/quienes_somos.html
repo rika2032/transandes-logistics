@@ -1,0 +1,23 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Quiénes somos{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Hacemos el último tramo de cada compra</h1>
+  <p class="bajada">Entre la bodega de la tienda y la puerta de tu casa hay un trabajo que casi no se ve. Ese es el nuestro.</p>
+</div></section>
+<section class="ancho bloque dos-columnas">
+  <div class="texto">
+    <h2>Cómo trabajamos</h2>
+    <p>TransAndes es un operador logístico de última milla para comercio electrónico. Recibimos los pedidos de las tiendas, los preparamos en nuestra bodega y los repartimos en la Región Metropolitana.</p>
+    <p>Todo sale de un solo lugar: nuestro centro de distribución en Pudahuel, que funciona en dos turnos, mañana y tarde. La flota es propia, {{ vehiculos }} vehículos, y cada uno tiene un conductor asignado que conoce su zona.</p>
+    <h2>Gerencia</h2>
+    <ul class="personas">{% for p in gerencia %}<li><b>{{ p.nombre }}</b><span>{{ p.cargo }}</span></li>{% endfor %}</ul>
+  </div>
+  <div>
+    <h2>Somos {{ areas|sum(attribute='personas') }} personas</h2>
+    <dl class="equipo" style="--max: {{ areas[0].personas }}">
+      {% for a in areas %}<div style="--n: {{ a.personas }}"><dt>{{ a.area }}</dt><dd>{{ a.personas }}</dd></div>{% endfor %}
+    </dl>
+  </div>
+</section>
+{% endblock %}

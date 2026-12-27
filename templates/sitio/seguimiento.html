@@ -1,0 +1,29 @@
+{% extends "sitio/base.html" %}
+{% from "sitio/partes.html" import buscador with context %}
+{% block titulo %}{{ 'Pedido ' ~ pedido.id if pedido else 'Seguimiento de pedido' }}{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Sigue tu pedido</h1>
+  {{ buscador(texto, error) }}
+</div></section>
+{% if pedido %}
+{% set clase = {'Entregado': 'entregado', 'Fallido': 'fallido'}.get(pedido.estado, 'en-ruta') %}
+<section class="ancho bloque">
+  <article class="resultado {{ clase }}">
+    <header><p>Pedido {{ pedido.id }}</p><h2>{{ {'Entregado': 'Entregado', 'Fallido': 'Entrega fallida'}.get(pedido.estado, 'En ruta') }}</h2></header>
+    <ol class="avance" aria-label="Avance del pedido">
+      <li class="listo">Recibido</li>
+      <li class="{{ 'actual' if clase == 'en-ruta' else 'listo' }}">En ruta</li>
+      <li class="{{ '' if clase == 'en-ruta' else 'listo' }}">{{ 'Entrega fallida' if clase == 'fallido' else 'Entregado' }}</li>
+    </ol>
+    <dl class="datos">
+      <div><dt>Comuna</dt><dd>{{ pedido.comuna }}</dd></div>
+      <div><dt>Fecha compromiso</dt><dd>{{ pedido.compromiso|fecha_en_palabras|capitalize }}</dd></div>
+      <div><dt>Fecha de entrega</dt><dd>{% if pedido.entrega %}{{ pedido.entrega|fecha_en_palabras|capitalize }}{% elif clase == 'fallido' %}No se pudo entregar{% else %}Todavía no se entrega{% endif %}</dd></div>
+      <div><dt>Recibido en bodega</dt><dd>{{ pedido.recibido|fecha_en_palabras|capitalize }}</dd></div>
+    </dl>
+    {% if clase == 'fallido' %}<p>No logramos entregar este pedido. <a href="{{ url_for('sitio.contacto') }}">Escríbenos</a> e incluye el número {{ pedido.id }}.</p>{% endif %}
+  </article>
+</section>
+{% endif %}
+{% endblock %}

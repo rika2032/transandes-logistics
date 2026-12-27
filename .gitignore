@@ -22,3 +22,6 @@ instance/
 ~$*
 Thumbs.db
 desktop.ini
+
+# Herramientas de desarrollo
+.claude/

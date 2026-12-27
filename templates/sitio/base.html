@@ -1,0 +1,39 @@
+{% from "sitio/partes.html" import enlaces with context %}
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} | TransAndes Logistics</title>
+  <meta name="description" content="{% block descripcion %}Última milla para tiendas online en la Región Metropolitana.{% endblock %}">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='sitio.css') }}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="ancho cabecera-fila">
+      <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes Logistics, inicio">Trans<b>Andes</b><small>Logistics</small></a>
+      <nav class="menu-ancho" aria-label="Principal"><ul>{{ enlaces() }}</ul></nav>
+      <a class="boton boton-chico" href="{{ url_for('sitio.seguimiento') }}">Seguir pedido</a>
+      <details class="menu-chico">
+        <summary>Menú</summary>
+        <nav aria-label="Principal"><ul><li><a href="{{ url_for('sitio.seguimiento') }}">Seguir pedido</a></li>{{ enlaces() }}</ul></nav>
+      </details>
+    </div>
+  </header>
+  <main id="contenido">{% block contenido %}{% endblock %}</main>
+  <footer class="pie">
+    <div class="ancho pie-fila">
+      <div>
+        <p class="logo">Trans<b>Andes</b><small>Logistics</small></p>
+        <p>Centro de distribución en Pudahuel, Región Metropolitana.<br>Operamos de lunes a sábado.</p>
+      </div>
+      <nav aria-label="Pie de página"><ul>{{ enlaces() }}<li><a href="{{ url_for('sitio.seguimiento') }}">Seguir pedido</a></li></ul></nav>
+    </div>
+    <p class="ancho legal">TransAndes Logistics SpA es una empresa ficticia, creada para practicar análisis de operaciones y datos.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

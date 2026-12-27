@@ -1,0 +1,24 @@
+{% extends "sitio/base.html" %}
+{% block titulo %}Cobertura{% endblock %}
+{% block contenido %}
+<section class="titular"><div class="ancho">
+  <h1>Llegamos a {{ total }} comunas</h1>
+  <p class="bajada">La distancia se cuenta desde nuestro centro de distribución en Pudahuel.</p>
+  <div class="filtro">
+    <label for="comuna">Busca tu comuna</label>
+    <input id="comuna" type="search" autocomplete="off" placeholder="Por ejemplo, Maipú" aria-controls="zonas">
+    <p id="sin-comuna" class="aviso-error" role="status" hidden>Todavía no llegamos a esa comuna.</p>
+  </div>
+</div></section>
+<section class="ancho bloque" id="zonas" style="--max: {{ km_max }}">
+  <div class="zonas">
+    {% for zona, comunas in zonas.items() %}
+    <div class="zona">
+      <h2>{{ zona }}</h2>
+      <ul>{% for c in comunas %}<li style="--km: {{ c.km_desde_cd }}" data-comuna="{{ c.comuna }}"><span>{{ c.comuna }}</span><span>{{ c.km_desde_cd|int }} km</span></li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cobertura.js') }}"></script>{% endblock %}
