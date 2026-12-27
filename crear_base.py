@@ -59,7 +59,11 @@ def main():
             return
         print(f"Respaldo guardado en {respaldar()}")
     print("Cargando el Excel, espera unos segundos...")
-    crear()
+    try:
+        crear()
+    except PermissionError:
+        print("transandes.db está abierta en otro programa. Cierra TransAndes y DB Browser, e intenta de nuevo.")
+        return
     print("Listo: se creó transandes.db")
 
 
