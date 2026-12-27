@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "titulo": "¿Es verdad que estamos en 88%?",
+    "fecha": "2026-11-16",
+    "instruccion": "Los clientes reclaman que solo entregamos a tiempo el 88% de los pedidos y el contrato exige 95%. Calcula el nivel de servicio real (entregado y fecha_entrega_real <= fecha_compromiso) total y por cliente, e indica cuántos puntos faltan para el 95%.",
+    "entregable": "Excel + 1 slide"
+  }
+]

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# La base se vuelve a crear con crear_base.py
+*.db
+*.db.nueva
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Archivos que genera la empresa al operar
+exportes/
+entregables/
+
+# Clave de la intranet y configuración personal
+instance/
+.env
+
+# Temporales de Windows y Office
+~$*
+Thumbs.db
+desktop.ini
