@@ -9,6 +9,7 @@ import sys
 from datetime import datetime
 
 from base_datos import ESQUEMA, RUTA_BASE, conectar, fecha_del_sistema, sincronizar_encargos
+from exportar import actualizar_exportes
 from leer_excel import leer_excel
 from reclamos import generar_reclamos
 
@@ -35,6 +36,7 @@ def crear(ruta=RUTA_BASE):
             primer_dia = con.execute("SELECT MIN(fecha_pedido) FROM pedidos").fetchone()[0]
             generar_reclamos(con, primer_dia, fecha_del_sistema(con))
             sincronizar_encargos(con)
+        actualizar_exportes(con)
     finally:
         con.close()
     temporal.replace(ruta)

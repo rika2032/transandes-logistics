@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Intranet TransAndes</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='sitio.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='intranet.css') }}">
+</head>
+<body class="acceso">
+  <main>
+    <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes, ir al sitio público">Trans<b>Andes</b><small>Intranet</small></a>
+    <form method="post" class="panel formulario">
+      <h1>{{ 'Crea tu clave' if primera_vez else 'Entrar' }}</h1>
+      {% if primera_vez %}<p>Es tu primer ingreso. Tu usuario es <b>jesus</b>. La clave se guarda protegida y solo en este computador.</p>{% endif %}
+      {% if error %}<p class="aviso-error" role="alert">{{ error }}</p>{% endif %}
+      <div class="campo"><label for="usuario">Usuario</label><input id="usuario" name="usuario" value="{{ request.form.usuario or ('jesus' if primera_vez else '') }}" autocomplete="username" autocapitalize="none" required></div>
+      <div class="campo"><label for="clave">Clave{% if primera_vez %} <span>(mínimo {{ largo }} caracteres)</span>{% endif %}</label><input id="clave" name="clave" type="password" autocomplete="{{ 'new-password' if primera_vez else 'current-password' }}" {% if primera_vez %}minlength="{{ largo }}"{% endif %} required></div>
+      {% if primera_vez %}<div class="campo"><label for="repetir">Repite la clave</label><input id="repetir" name="repetir" type="password" autocomplete="new-password" required></div>{% endif %}
+      <button class="boton" type="submit">{{ 'Crear clave y entrar' if primera_vez else 'Entrar' }}</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "intranet/base.html" %}
+{% block titulo %}Bandeja del jefe{% endblock %}
+{% block contenido %}
+<h1>Bandeja del jefe</h1>
+{% if problema %}<p class="aviso error" role="alert">No pude leer los cambios de encargos.json. {{ problema }} Mientras tanto ves la última versión buena.</p>{% endif %}
+{% for e, archivos in encargos %}
+<article class="encargo" id="encargo-{{ e.id_encargo }}">
+  <header>
+    <h2>#{{ e.id_encargo }} {{ e.titulo }}</h2>
+    <span class="estado" data-estado="{{ e.estado }}">{{ e.estado }}</span>
+  </header>
+  <p class="nota">Pedido el {{ e.fecha|valor_en_pantalla('fecha') }}{% if e.fecha_entrega %}, entregado el {{ e.fecha_entrega|valor_en_pantalla('fecha') }}{% endif %}</p>
+  <p class="instruccion">{{ e.instruccion }}</p>
+  <p><b>Entregable:</b> {{ e.entregable }}</p>
+  {% if archivos %}<ul class="lista">{% for a in archivos %}<li><a href="{{ url_for('intranet.descargar', id_encargo=e.id_encargo, nombre=a) }}">{{ a }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if e.estado == 'Pendiente' %}
+  <form class="entrega" method="post" enctype="multipart/form-data" action="{{ url_for('intranet.entregar', id_encargo=e.id_encargo) }}" data-espera="Entregando…">
+    <div><label for="archivos-{{ e.id_encargo }}">Adjunta tu trabajo <span>(puedes elegir varios archivos)</span></label>
+    <input id="archivos-{{ e.id_encargo }}" name="archivos" type="file" multiple accept="{% for x in extensiones %}.{{ x }}{{ ',' if not loop.last }}{% endfor %}"></div>
+    <button class="boton" type="submit">Marcar como entregado</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('intranet.reabrir', id_encargo=e.id_encargo) }}"><button class="boton-linea" type="submit">Volver a pendiente</button></form>
+  {% endif %}
+</article>
+{% else %}<p class="nota">Todavía no hay encargos. Agrégalos en encargos.json.</p>{% endfor %}
+{% endblock %}

@@ -12,6 +12,7 @@ import sys
 from base_datos import RUTA_BASE, SEMILLA, conectar, fecha_del_sistema
 from calendario import DIAS, MESES, a_fecha, siguiente_habil, sumar_habiles
 from calibracion import Calibracion
+from exportar import actualizar_exportes
 from reclamos import actualizar_estados, generar_reclamos
 from temporada import crecimiento, temporada
 
@@ -225,20 +226,25 @@ def cerrar_dia(con, cal=None):
         _registrar_horas(con, dia, dado, cal, pedidos, falta_insumo, ausentismo)
         _entregar(con, dia, cal)
         actualizar_estados(con, hoy)
-        reclamos = generar_reclamos(con, hoy, hoy)
+        generar_reclamos(con, hoy, hoy)
+    return resumen_del_dia(con, hoy)
 
-    def contar(condicion, *datos):
-        return con.execute(f"SELECT COUNT(*) FROM pedidos WHERE {condicion}", datos).fetchone()[0]
+
+def resumen_del_dia(con, fecha):
+    """Totales simples de un día. Los indicadores son trabajo del analista."""
+
+    def contar(tabla, condicion, *datos):
+        return con.execute(f"SELECT COUNT(*) FROM {tabla} WHERE {condicion}", datos).fetchone()[0]
 
     return {
-        "fecha": hoy,
-        "nombre": fecha_larga(dia),
-        "pedidos": pedidos,
-        "entregados": contar("fecha_entrega_real = ?", hoy),
-        "fallidos": contar("estado = 'Fallido' AND fecha_compromiso = ?", hoy),
-        "en_ruta": contar("estado = 'En ruta'"),
-        "reclamos": reclamos,
-        "novedades": [r[0] for r in con.execute("SELECT detalle FROM novedades WHERE fecha = ?", (hoy,))],
+        "fecha": fecha,
+        "nombre": fecha_larga(a_fecha(fecha)),
+        "pedidos": contar("pedidos", "fecha_pedido = ?", fecha),
+        "entregados": contar("pedidos", "fecha_entrega_real = ?", fecha),
+        "fallidos": contar("pedidos", "estado = 'Fallido' AND fecha_compromiso = ?", fecha),
+        "en_ruta": contar("pedidos", "estado = 'En ruta'"),
+        "reclamos": contar("reclamos", "fecha = ?", fecha),
+        "novedades": [r[0] for r in con.execute("SELECT detalle FROM novedades WHERE fecha = ?", (fecha,))],
     }
 
 
@@ -268,6 +274,10 @@ def main():
             print(texto.replace(",", "."))
             for novedad in r["novedades"]:
                 print(f"{'':<22} * {novedad}")
+        ocupados = actualizar_exportes(con)
+        if ocupados:
+            print(f"No se actualizaron estos archivos de exportes porque están abiertos: {', '.join(ocupados)}.")
+            print("Ciérralos; se pondrán al día con el próximo cierre.")
     except sqlite3.OperationalError as error:
         if "locked" not in str(error):
             raise

@@ -1,0 +1,36 @@
+{% extends "intranet/base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="dia">
+  <div>
+    <p>Día en curso</p>
+    <h1>{{ (hoy|fecha_en_palabras)|capitalize }}</h1>
+    <p>Al cerrarlo se registran sus pedidos, entregas, insumos, horas y reclamos, y se actualiza la carpeta exportes. No se puede deshacer.</p>
+  </div>
+  <form method="post" action="{{ url_for('intranet.cerrar') }}" data-espera="Cerrando el día…">
+    <input type="hidden" name="dia" value="{{ hoy }}">
+    <button class="boton" type="submit">Cerrar día</button>
+  </form>
+</section>
+<div class="dos-columnas">
+  <section>
+    <h2>Último día cerrado</h2>
+    <p class="nota">{{ (resumen.fecha|fecha_en_palabras)|capitalize }}</p>
+    <dl class="totales">
+      <div><dt>Pedidos nuevos</dt><dd>{{ resumen.pedidos|miles }}</dd></div>
+      <div><dt>Entregados</dt><dd>{{ resumen.entregados|miles }}</dd></div>
+      <div><dt>Fallidos</dt><dd>{{ resumen.fallidos|miles }}</dd></div>
+      <div><dt>En ruta al cierre</dt><dd>{{ resumen.en_ruta|miles }}</dd></div>
+      <div><dt>Reclamos nuevos</dt><dd>{{ resumen.reclamos|miles }}</dd></div>
+    </dl>
+    <h3>Novedades</h3>
+    {% if resumen.novedades %}<ul class="lista">{% for n in resumen.novedades %}<li>{{ n }}</li>{% endfor %}</ul>{% else %}<p class="nota">Sin novedades ese día.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Encargos pendientes</h2>
+    {% if encargos %}
+    <ul class="pendientes">{% for e in encargos %}<li><a href="{{ url_for('intranet.encargos') }}#encargo-{{ e.id_encargo }}">#{{ e.id_encargo }} {{ e.titulo }}</a><span>Pedido el {{ e.fecha|valor_en_pantalla('fecha') }}. Entregable: {{ e.entregable }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="nota">Estás al día. Cuando agregues encargos a encargos.json aparecerán aquí.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

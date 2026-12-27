@@ -1,0 +1,44 @@
+{% extends "intranet/base.html" %}
+{% block titulo %}{{ consulta.modulo.titulo }}{% endblock %}
+{% macro ir(texto, parametros, activo=False) %}<a href="{{ url_for('intranet.modulo', nombre=consulta.nombre, **parametros) }}" {% if activo %}aria-current="true"{% endif %}>{{ texto }}</a>{% endmacro %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>{{ consulta.modulo.titulo }}</h1>
+  <div class="exportar">
+    <span>Exportar {{ total|miles }} {{ 'registro' if total == 1 else 'registros' }}</span>
+    <a class="boton" href="{{ url_for('intranet.exportar', nombre=consulta.nombre, formato='xlsx', **consulta.parametros()) }}">Excel (.xlsx)</a>
+    <a class="boton-linea" href="{{ url_for('intranet.exportar', nombre=consulta.nombre, formato='csv', **consulta.parametros()) }}">CSV</a>
+  </div>
+</div>
+{% if consulta.desde or opciones %}
+<form class="filtros" method="get">
+  {% if consulta.desde %}
+  <div><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="{{ consulta.desde }}"></div>
+  <div><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ consulta.hasta }}"></div>
+  {% endif %}
+  {% for columna, etiqueta in consulta.modulo.filtros.items() %}
+  <div><label for="{{ columna }}">{{ etiqueta }}</label><select id="{{ columna }}" name="{{ columna }}"><option value="">Todos</option>{% for valor, texto in opciones[columna] %}<option value="{{ valor }}" {% if consulta.elegidos.get(columna) == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+  {% endfor %}
+  <button class="boton-linea" type="submit">Filtrar</button>
+</form>
+{% if consulta.desde %}
+{% set mes = consulta.ultimo_dia[:8] ~ '01' %}
+<p class="rangos">Ver
+  {{ ir('último día', consulta.parametros(desde=consulta.ultimo_dia, hasta=consulta.ultimo_dia), consulta.desde == consulta.ultimo_dia) }}
+  {{ ir('mes en curso', consulta.parametros(desde=mes, hasta=none), consulta.desde == mes) }}
+  {{ ir('toda la historia', consulta.parametros(desde=consulta.primer_dia, hasta=none), consulta.desde == consulta.primer_dia) }}
+</p>
+{% endif %}
+{% endif %}
+{% if filas %}
+<div class="tabla planilla" tabindex="0" role="region" aria-label="Registros de {{ consulta.modulo.titulo }}"><table>
+  <thead><tr>{% for c in columnas %}<th scope="col" {% if filas[0][c] is number %}class="numero"{% endif %}>{{ c|titulo_columna }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for f in filas %}<tr>{% for c in columnas %}<td {% if f[c] is number %}class="numero"{% endif %}>{% if c == 'estado' %}<span class="estado" data-estado="{{ f[c].split(' (')[0] }}">{{ f[c] }}</span>{% else %}{{ f[c]|valor_en_pantalla(c) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<nav class="paginas" aria-label="Páginas">
+  <span>{{ ((pagina - 1) * por_pagina + 1)|miles }} a {{ ((pagina - 1) * por_pagina + filas|length)|miles }} de {{ total|miles }}</span>
+  {% if pagina > 1 %}{{ ir('Anterior', consulta.parametros(pagina=pagina - 1)) }}{% endif %}
+  {% if pagina < paginas %}{{ ir('Siguiente', consulta.parametros(pagina=pagina + 1)) }}{% endif %}
+</nav>
+{% else %}<p class="vacio">No hay registros con estos filtros. {{ ir('Quitar filtros', {}) }}</p>{% endif %}
+{% endblock %}

@@ -4,7 +4,7 @@ import re
 
 from flask import Blueprint, g, redirect, render_template, request, url_for
 
-from base_datos import conectar, fecha_del_sistema
+from base_datos import conectar, dia_en_curso, fecha_del_sistema
 from calendario import DIAS, a_fecha, sumar_habiles
 
 sitio = Blueprint("sitio", __name__)
@@ -108,7 +108,7 @@ def contacto():
                     INSERT INTO contactos (fecha, nombre, empresa, correo, telefono, mensaje)
                     VALUES (?, ?, ?, ?, ?, ?)
                     """,
-                    (fecha_del_sistema(con), datos["nombre"], datos["empresa"] or None,
+                    (dia_en_curso(con), datos["nombre"], datos["empresa"] or None,
                      datos["correo"], datos["telefono"] or None, datos["mensaje"]),
                 )
             return redirect(url_for("sitio.contacto", enviado=1))

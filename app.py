@@ -16,14 +16,19 @@ from waitress import serve
 
 import base_datos
 from calendario import fecha_en_palabras
+from exportar import actualizar_exportes
+from intranet import clave_de_sesion, intranet
 from sitio import sitio
 
 
 def crear_app():
     app = Flask(__name__)
     app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
-    app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
+    app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # tamaño máximo de un entregable
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.secret_key = clave_de_sesion()
     app.register_blueprint(sitio)
+    app.register_blueprint(intranet)
     app.add_template_filter(fecha_en_palabras, "fecha_en_palabras")
 
     @app.before_request
@@ -68,7 +73,12 @@ def main():
             webbrowser.open(direccion)
         return 0
 
+    if not base_datos.RUTA_EXPORTES.exists():
+        con = base_datos.conectar()
+        actualizar_exportes(con)
+        con.close()
     print(f"TransAndes está encendida en {direccion}")
+    print(f"Intranet: {direccion}/intranet")
     print("Para apagarla, cierra esta ventana.", flush=True)
     if opciones.abrir:
         threading.Timer(1, webbrowser.open, [direccion]).start()
