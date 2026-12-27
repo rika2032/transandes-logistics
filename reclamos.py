@@ -7,9 +7,8 @@ proceso entrega siempre los mismos reclamos.
 import random
 from datetime import timedelta
 
+from base_datos import SEMILLA
 from calendario import a_fecha, sumar_habiles
-
-SEMILLA = "transandes-2026"
 
 PROB_FALLIDO = 0.30
 PROB_ATRASADO = 0.18

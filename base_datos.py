@@ -9,6 +9,9 @@ RUTA_BASE = CARPETA / "transandes.db"
 RUTA_EXCEL = CARPETA / "datos" / "TransAndes_Logistics_Base.xlsx"
 RUTA_ENCARGOS = CARPETA / "encargos.json"
 
+# Fija el azar de la empresa: con la misma semilla se repite la misma historia.
+SEMILLA = "transandes-2026"
+
 # Las fechas se guardan como texto AAAA-MM-DD y las horas como HH:MM.
 ESQUEMA = """
 CREATE TABLE clientes (
@@ -122,11 +125,19 @@ CREATE TABLE encargos (
     fecha_entrega      TEXT,
     archivo_entregable TEXT
 );
+
+CREATE TABLE novedades (
+    id_novedad INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha      TEXT NOT NULL,
+    tipo       TEXT NOT NULL,
+    detalle    TEXT NOT NULL
+);
 """
 
 TABLAS = [
     "clientes", "comunas", "flota", "personal", "pedidos",
     "insumos", "horas", "reclamos", "contactos", "encargos",
+    "novedades",
 ]
 
 

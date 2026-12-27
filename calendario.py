@@ -22,3 +22,12 @@ def sumar_habiles(dia, cantidad):
 
 def a_fecha(texto):
     return date.fromisoformat(texto)
+
+
+def habiles_entre(desde, hasta):
+    """Días hábiles que pasan desde una fecha hasta otra."""
+    cantidad = 0
+    while desde < hasta:
+        desde = siguiente_habil(desde)
+        cantidad += 1
+    return cantidad
