@@ -53,7 +53,7 @@ def a_xlsx(columnas, filas, hoja):
     for columna in columnas:
         celda = WriteOnlyCell(pagina, columna)
         celda.font = Font(bold=True, color="FFFFFF")
-        celda.fill = PatternFill("solid", fgColor="0B1F3A")
+        celda.fill = PatternFill("solid", fgColor="1E3A78")
         titulos.append(celda)
     pagina.append(titulos)
 

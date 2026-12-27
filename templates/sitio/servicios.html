@@ -1,4 +1,5 @@
 {% extends "sitio/base.html" %}
+{% from "sitio/partes.html" import tabla_plazos %}
 {% block titulo %}Servicios{% endblock %}
 {% block contenido %}
 <section class="titular"><div class="ancho">
@@ -19,10 +20,7 @@
   <div>
     <h2>¿Qué día llega?</h2>
     <p>Los domingos no operamos, así que no cuentan en el plazo.</p>
-    <div class="tabla"><table>
-      <thead><tr><th scope="col">Recibimos el</th><th scope="col">Servicio 24 h</th><th scope="col">Servicio 48 h</th></tr></thead>
-      <tbody>{% for recibido, uno, dos in plazos %}<tr><th scope="row">{{ recibido|capitalize }}</th><td>{{ uno|capitalize }}</td><td>{{ dos|capitalize }}</td></tr>{% endfor %}</tbody>
-    </table></div>
+    {{ tabla_plazos(plazos) }}
   </div>
   <div>
     <h2>Con qué repartimos</h2>

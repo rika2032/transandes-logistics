@@ -1,3 +1,4 @@
+{% from "sitio/partes.html" import logo %}
 <!doctype html>
 <html lang="es-CL">
 <head>
@@ -25,7 +26,7 @@
 <body class="intranet">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="barra">
-    <a class="logo" href="{{ url_for('intranet.inicio') }}" aria-label="Intranet TransAndes, inicio">Trans<b>Andes</b><small>Intranet</small></a>
+    <a class="logo" href="{{ url_for('intranet.inicio') }}" aria-label="Intranet TransAndes, inicio">{{ logo('Intranet') }}</a>
     <div class="persona"><b>{{ perfil.nombre }}</b><span>{{ perfil.cargo }}, {{ perfil.area }}</span></div>
     <form method="post" action="{{ url_for('intranet.salir') }}"><button class="boton-linea claro" type="submit">Salir</button></form>
   </header>

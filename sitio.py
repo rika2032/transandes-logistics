@@ -6,6 +6,7 @@ from flask import Blueprint, g, redirect, render_template, request, url_for
 
 from base_datos import conectar, dia_en_curso, fecha_del_sistema
 from calendario import DIAS, a_fecha, sumar_habiles
+from mapa import mapa_de_comunas
 
 sitio = Blueprint("sitio", __name__)
 
@@ -52,16 +53,21 @@ def quienes_somos():
     )
 
 
-@sitio.get("/servicios")
-def servicios():
+def plazos_por_dia():
+    """Para cada día de recepción, el día de llegada con el servicio de 24 y de 48 horas."""
     lunes = a_fecha("2026-11-16")
     plazos = []
     for i in range(6):
         recibido = sumar_habiles(lunes, i)
         plazos.append([DIAS[d.weekday()] for d in (recibido, sumar_habiles(recibido, 1), sumar_habiles(recibido, 2))])
+    return plazos
+
+
+@sitio.get("/servicios")
+def servicios():
     return render_template(
         "sitio/servicios.html",
-        plazos=plazos,
+        plazos=plazos_por_dia(),
         flota=base().execute(
             """
             SELECT tipo, COUNT(*) AS cantidad, MAX(capacidad_kg) AS kg, MAX(capacidad_bultos) AS bultos
@@ -152,4 +158,8 @@ def seguimiento():
                 pedido = _para_publico(fila, fecha_del_sistema(base()))
             else:
                 error = f"No encontramos el pedido {codigo}. Revisa el número en el correo de tu tienda."
-    return render_template("sitio/seguimiento.html", texto=texto, pedido=pedido, error=error)
+    return render_template(
+        "sitio/seguimiento.html", texto=texto, pedido=pedido, error=error,
+        km={r["comuna"]: r["km_desde_cd"] for r in base().execute("SELECT comuna, km_desde_cd FROM comunas")},
+        mapa=mapa_de_comunas(), plazos=plazos_por_dia(),
+    )

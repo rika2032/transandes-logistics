@@ -1,6 +1,7 @@
 {% extends "sitio/base.html" %}
-{% from "sitio/partes.html" import buscador with context %}
+{% from "sitio/partes.html" import buscador, tabla_plazos with context %}
 {% block titulo %}{{ 'Pedido ' ~ pedido.id if pedido else 'Seguimiento de pedido' }}{% endblock %}
+{% set destino = pedido.comuna if pedido else none %}
 {% block contenido %}
 <section class="titular"><div class="ancho">
   <h1>Sigue tu pedido</h1>
@@ -8,14 +9,16 @@
 </div></section>
 {% if pedido %}
 {% set clase = {'Entregado': 'entregado', 'Fallido': 'fallido'}.get(pedido.estado, 'en-ruta') %}
+{% set frase = {'entregado': 'Tu pedido llegó a ', 'fallido': 'No pudimos entregar tu pedido en ', 'en-ruta': 'Tu pedido va camino a '}[clase] ~ destino ~ '.' %}
 <section class="ancho bloque">
   <article class="resultado {{ clase }}">
-    <header><p>Pedido {{ pedido.id }}</p><h2>{{ {'Entregado': 'Entregado', 'Fallido': 'Entrega fallida'}.get(pedido.estado, 'En ruta') }}</h2></header>
-    <ol class="avance" aria-label="Avance del pedido">
-      <li class="listo">Recibido</li>
-      <li class="{{ 'actual' if clase == 'en-ruta' else 'listo' }}">En ruta</li>
-      <li class="{{ '' if clase == 'en-ruta' else 'listo' }}">{{ 'Entrega fallida' if clase == 'fallido' else 'Entregado' }}</li>
-    </ol>
+    <header><p>Pedido {{ pedido.id }}</p><h2>{{ {'Entregado': 'Entregado', 'Fallido': 'Entrega fallida'}.get(pedido.estado, 'En ruta') }}</h2><p class="frase">{{ frase }}</p></header>
+    <div class="recorrido" role="img" aria-label="Recorrido de {{ km[destino]|int }} km, desde el centro de distribución en Pudahuel hasta {{ destino }}. {{ frase }}">
+      <div class="pista"><span class="hecho"></span><span class="llegada"></span><img class="camion" src="{{ url_for('static', filename='camion.svg') }}" alt="" width="92" height="44"></div>
+      <p><b>Pudahuel</b><span>Centro de distribución</span></p>
+      <p><b>{{ destino }}</b><span>{{ km[destino]|int }} km</span></p>
+    </div>
+    <p class="ayuda">El camión muestra la etapa del pedido.</p>
     <dl class="datos">
       <div><dt>Comuna</dt><dd>{{ pedido.comuna }}</dd></div>
       <div><dt>Fecha compromiso</dt><dd>{{ pedido.compromiso|fecha_en_palabras|capitalize }}</dd></div>
@@ -26,4 +29,43 @@
   </article>
 </section>
 {% endif %}
+<section class="franja"><div class="ancho bloque guia">
+  <figure class="mapa">
+    <h2>Dónde repartimos</h2>
+    <svg viewBox="-4 -4 {{ mapa.ancho + 8 }} {{ mapa.alto + 8 }}" role="img" aria-label="Mapa de las {{ km|length }} comunas donde repartimos, con Pudahuel marcada{% if destino %} y {{ destino }}, la comuna del pedido, en naranjo{% endif %}.">
+      {% for comuna, c in mapa.comunas.items() if comuna in km %}
+      <path d="{{ c.trazo }}"{% if comuna == destino %} class="destino"{% elif comuna == 'Pudahuel' %} class="origen"{% endif %}><title>{{ comuna }}, {{ km[comuna]|int }} km</title></path>
+      {% endfor %}
+      {% for comuna, c in mapa.comunas.items() if comuna in km and c.cabe %}
+      <text x="{{ c.x }}" y="{{ c.y }}" class="{{ 'destino' if comuna == destino else 'origen' if comuna == 'Pudahuel' }}{{ '' if c.cabe_en_celular else ' solo-ancho' }}">{{ comuna }}</text>
+      {% endfor %}
+    </svg>
+    <ul class="leyenda">
+      {% if destino %}<li class="destino">{{ destino }}, comuna del pedido</li>{% endif %}
+      {% if destino != 'Pudahuel' %}<li class="origen">Pudahuel, centro de distribución</li>{% endif %}
+      <li>Comunas donde repartimos</li>
+    </ul>
+    <figcaption>Las zonas sin color son comunas donde todavía no llegamos. Revisa la lista completa en <a href="{{ url_for('sitio.cobertura') }}">Cobertura</a>.<small>Límites comunales: Biblioteca del Congreso Nacional de Chile y OCHA, vía <a href="https://www.geoboundaries.org" rel="noopener">geoBoundaries</a>, con licencia <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener">CC BY 3.0 IGO</a>. Contornos simplificados.</small></figcaption>
+  </figure>
+  <div class="ayudas">
+    <section>
+      <h2>Qué significa cada estado</h2>
+      <dl class="estados">
+        <div class="en-ruta"><dt>En ruta</dt><dd>Ya recibimos tu pedido y todavía no se entrega.</dd></div>
+        <div class="entregado"><dt>Entregado</dt><dd>El pedido llegó a su destino. Te mostramos qué día fue.</dd></div>
+        <div class="fallido"><dt>Entrega fallida</dt><dd>No pudimos entregarlo. Escríbenos y revisamos qué pasó.</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>¿Qué día llega?</h2>
+      <p>Depende del plazo que acordamos con tu tienda. Los domingos no operamos, así que no cuentan en el plazo.</p>
+      {{ tabla_plazos(plazos) }}
+    </section>
+    <section>
+      <h2>Si no encuentras tu pedido</h2>
+      <p>Revisa el número en el correo que te envió la tienda. Es una P y seis cifras, como P000123.</p>
+      <p>Si está bien escrito y no aparece, <a href="{{ url_for('sitio.contacto') }}">escríbenos</a> y cuéntanos en qué tienda compraste.</p>
+    </section>
+  </div>
+</div></section>
 {% endblock %}

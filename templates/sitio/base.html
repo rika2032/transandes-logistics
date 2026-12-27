@@ -1,4 +1,4 @@
-{% from "sitio/partes.html" import enlaces with context %}
+{% from "sitio/partes.html" import enlaces, logo with context %}
 <!doctype html>
 <html lang="es-CL">
 <head>
@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}{% endblock %} | TransAndes Logistics</title>
   <meta name="description" content="{% block descripcion %}Última milla para tiendas online en la Región Metropolitana.{% endblock %}">
-  <meta name="theme-color" content="#0b1f3a">
+  <meta name="theme-color" content="#1E3A78">
   <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='sitio.css') }}">
 </head>
@@ -14,7 +14,7 @@
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <div class="ancho cabecera-fila">
-      <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes Logistics, inicio">Trans<b>Andes</b><small>Logistics</small></a>
+      <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes Logistics, inicio">{{ logo('Logistics') }}</a>
       <nav class="menu-ancho" aria-label="Principal"><ul>{{ enlaces() }}</ul></nav>
       <a class="boton boton-chico" href="{{ url_for('sitio.seguimiento') }}">Seguir pedido</a>
       <details class="menu-chico">
@@ -27,7 +27,7 @@
   <footer class="pie">
     <div class="ancho pie-fila">
       <div>
-        <p class="logo">Trans<b>Andes</b><small>Logistics</small></p>
+        <p class="logo">{{ logo('Logistics') }}</p>
         <p>Centro de distribución en Pudahuel, Región Metropolitana.<br>Operamos de lunes a sábado.</p>
       </div>
       <nav aria-label="Pie de página"><ul>{{ enlaces() }}<li><a href="{{ url_for('sitio.seguimiento') }}">Seguir pedido</a></li><li><a href="{{ url_for('intranet.inicio') }}">Intranet</a></li></ul></nav>

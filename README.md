@@ -22,6 +22,8 @@ La gerencia reporta entregas atrasadas, pedidos fallidos, horas extra altas y qu
 
 El sistema solo muestra registros y totales del día. No calcula indicadores: ese es el trabajo del analista.
 
+![Seguimiento de un pedido, con el recorrido del camión y el mapa de comunas](imagenes/seguimiento.jpg)
+
 ![Inicio de la intranet](imagenes/intranet.jpg)
 
 ![Consulta de pedidos con filtros y exportación](imagenes/pedidos.jpg)
@@ -82,8 +84,9 @@ Las tablas `insumos`, `horas` y `novedades` se relacionan con los pedidos por la
 | `crear_base.py`, `base_datos.py`, `leer_excel.py`, `revisar_base.py` | Creación, estructura y revisión de la base |
 | `simular_dia.py`, `calibracion.py`, `temporada.py`, `reclamos.py`, `calendario.py` | Simulación de cada día |
 | `exportar.py` | Archivos Excel y CSV |
+| `mapa.py` | Mapa de comunas de la página de seguimiento |
 | `encargos.json` | Encargos del jefe |
-| `datos/` | Excel con la historia inicial |
+| `datos/` | Excel con la historia inicial y límites de las comunas (BCN y OCHA, vía geoBoundaries, CC BY 3.0 IGO) |
 | `templates/`, `static/` | Diseño de las páginas |
 
 Hecho con Python, Flask, SQLite, HTML y CSS, sin frameworks de interfaz.

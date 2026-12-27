@@ -1,3 +1,5 @@
+{% macro logo(bajada) %}<img src="{{ url_for('static', filename='simbolo.svg') }}" alt="" width="844" height="610"><span>Trans<b>Andes</b><small>{{ bajada }}</small></span>{% endmacro %}
+
 {% macro enlaces() %}
   {% for ruta, texto in [('quienes_somos', 'Quiénes somos'), ('servicios', 'Servicios'), ('cobertura', 'Cobertura'), ('clientes', 'Clientes'), ('contacto', 'Contacto')] %}
   <li><a href="{{ url_for('sitio.' ~ ruta) }}" {% if request.endpoint == 'sitio.' ~ ruta %}aria-current="page"{% endif %}>{{ texto }}</a></li>
@@ -14,4 +16,11 @@
   </div>
   <p id="pedido-ayuda" class="{{ 'aviso-error' if error else 'ayuda' }}">{{ error or 'Lo encuentras en el correo que te envió la tienda.' }}</p>
 </form>
+{% endmacro %}
+
+{% macro tabla_plazos(plazos) %}
+<div class="tabla"><table>
+  <thead><tr><th scope="col">Recibimos el</th><th scope="col">Servicio 24 h</th><th scope="col">Servicio 48 h</th></tr></thead>
+  <tbody>{% for recibido, uno, dos in plazos %}<tr><th scope="row">{{ recibido|capitalize }}</th><td>{{ uno|capitalize }}</td><td>{{ dos|capitalize }}</td></tr>{% endfor %}</tbody>
+</table></div>
 {% endmacro %}

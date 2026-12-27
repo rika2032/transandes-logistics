@@ -1,3 +1,4 @@
+{% from "sitio/partes.html" import logo %}
 <!doctype html>
 <html lang="es-CL">
 <head>
@@ -11,7 +12,7 @@
 </head>
 <body class="acceso">
   <main>
-    <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes, ir al sitio público">Trans<b>Andes</b><small>Intranet</small></a>
+    <a class="logo" href="{{ url_for('sitio.inicio') }}" aria-label="TransAndes, ir al sitio público">{{ logo('Intranet') }}</a>
     <form method="post" class="panel formulario">
       <h1>{{ 'Crea tu clave' if primera_vez else 'Entrar' }}</h1>
       {% if primera_vez %}<p>Es tu primer ingreso. Tu usuario es <b>jesus</b>. La clave se guarda protegida y solo en este computador.</p>{% endif %}
