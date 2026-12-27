@@ -8,7 +8,11 @@
   <meta name="description" content="{% block descripcion %}Última milla para tiendas online en la Región Metropolitana.{% endblock %}">
   <meta name="theme-color" content="#1E3A78">
   <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ url_for('static', filename='sitio.css') }}">
+  {# La letra se pide de inmediato, para que la barra no parpadee al cambiar de página #}
+  {% for peso in (400, 500, 700) %}<link rel="preload" href="{{ url_for('static', filename='fuentes/barlow-%d.woff2' % peso) }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}<link rel="stylesheet" href="{{ url_for('static', filename='sitio.css') }}">
+  {# Va aquí y no en sitio.css porque la intranet también usa esa hoja #}
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -34,6 +38,12 @@
     </div>
     <p class="ancho legal">TransAndes Logistics SpA es una empresa ficticia, creada para practicar análisis de operaciones y datos.</p>
   </footer>
+  <script>
+    // La barra queda fija: el menú del celular se cierra al tocar fuera o con Escape, para que no tape la página
+    const menu = document.querySelector('.menu-chico');
+    document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

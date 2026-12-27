@@ -25,6 +25,7 @@
   --rojo: #a8251c;
   --foco: var(--azul);
   --margen: 40px; /* lados de la barra y del pie */
+  --barra: 4.75rem; /* alto de la barra pública */
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -60,9 +61,21 @@ a:hover { text-decoration-color: var(--naranjo); text-decoration-thickness: 2px;
 
 /* Cabecera y pie */
 .cabecera, .pie, .portada, .titular { --foco: var(--naranjo); }
-.cabecera { background: var(--azul); color: var(--blanco); }
+/* La barra acompaña al bajar. El espacio de arriba evita que tape el campo o la sección a la que se salta */
+.cabecera { position: sticky; top: 0; z-index: 6; background: var(--azul); color: var(--blanco); }
+html:has(.cabecera) { scroll-padding-top: calc(var(--barra) + 2.5rem); }
+/* Al bajar aparece una línea fina, para separar la barra de los bloques azules */
+@supports (animation-timeline: scroll()) {
+  .cabecera { animation: separar linear both; animation-timeline: scroll(); animation-range: 0 4rem; }
+}
+@keyframes separar { from { box-shadow: 0 1px transparent; } to { box-shadow: 0 1px var(--linea-azul); } }
+/* Al cambiar de página se funde el contenido. La barra nueva va encima, sin animarse, y tapa a la anterior */
+.cabecera { view-transition-name: barra; }
+::view-transition-group(root), ::view-transition-old(barra) { animation-duration: .2s; }
+::view-transition-group(barra), ::view-transition-new(barra) { animation: none; }
+::view-transition-old(barra), ::view-transition-new(barra) { mix-blend-mode: normal; }
 /* La barra y el pie usan todo el ancho; el contenido sigue centrado con .ancho */
-.cabecera-fila { display: flex; align-items: center; gap: 1.5rem; width: auto; min-height: 4.75rem; margin-inline: 0; padding-inline: var(--margen); }
+.cabecera-fila { display: flex; align-items: center; gap: 1.5rem; width: auto; min-height: var(--barra); margin-inline: 0; padding-inline: var(--margen); }
 .logo { display: flex; align-items: center; gap: .7rem; width: fit-content; font: 700 1.65rem/1 var(--letra); color: var(--blanco); text-decoration: none; }
 .logo img { flex: none; width: auto; height: 2.35rem; }
 .logo b { color: var(--naranjo); font-weight: inherit; }
@@ -241,7 +254,7 @@ textarea { resize: vertical; }
   .menu-chico { display: block; }
   .menu-chico summary { list-style: none; cursor: pointer; font-weight: 500; padding: .55rem .9rem; border: 1.5px solid var(--azul-claro); border-radius: 6px; }
   .menu-chico summary::-webkit-details-marker { display: none; }
-  .menu-chico nav { position: absolute; z-index: 5; inset-inline: 0; background: var(--azul); border-top: 1px solid var(--linea-azul); margin-top: .85rem; padding: .5rem var(--margen) 1.5rem; box-shadow: 0 18px 24px rgb(23 34 61 / .35); }
+  .menu-chico nav { position: absolute; top: 100%; inset-inline: 0; max-height: calc(100vh - var(--barra)); max-height: calc(100dvh - var(--barra)); overflow-y: auto; overscroll-behavior: contain; background: var(--azul); border-top: 1px solid var(--linea-azul); padding: .5rem var(--margen) 1.5rem; box-shadow: 0 18px 24px rgb(23 34 61 / .35); }
   .menu-chico li a { display: block; padding-block: .8rem; border-bottom: 1px solid var(--linea-azul); font-size: 1.125rem; }
   .portada-fila, .guia { grid-template-columns: 1fr; }
 }
@@ -265,4 +278,8 @@ textarea { resize: vertical; }
   .logo img { height: 2rem; }
   .tabla:not(.planilla) thead th { white-space: normal; vertical-align: bottom; }
   .tabla-clientes tbody th { font-size: 1.15rem; }
+}
+/* Celular acostado: la barra ocupa menos alto */
+@media (max-height: 480px) {
+  :root { --barra: 3.5rem; }
 }

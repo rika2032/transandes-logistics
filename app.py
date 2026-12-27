@@ -36,6 +36,14 @@ def crear_app():
         if request.method == "POST" and request.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site"):
             abort(403)
 
+    @app.after_request
+    def guardar_letra(respuesta):
+        """La letra no cambia: el navegador la guarda un mes en vez de preguntar por ella en cada página."""
+        if request.path.endswith(".woff2") and respuesta.status_code < 400:
+            respuesta.cache_control.no_cache = None
+            respuesta.cache_control.max_age = 30 * 24 * 3600
+        return respuesta
+
     @app.teardown_appcontext
     def cerrar_base(_error):
         con = g.pop("con", None)
